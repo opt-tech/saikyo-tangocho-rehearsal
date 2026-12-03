@@ -10,6 +10,7 @@ VocabApp.use("features/decks");
 VocabApp.use("features/flashcards");
 VocabApp.use("features/home");
 VocabApp.use("features/modern-style");
+VocabApp.use("features/nav-icons");
 VocabApp.use("features/quiz");
 VocabApp.use("features/theme");
 VocabApp.use("features/streak");

@@ -5,6 +5,7 @@ VocabApp.use("data/it-engineer");
 VocabApp.use("data/my");
 VocabApp.use("data/toeic");
 VocabApp.use("features/add-word");
+VocabApp.use("features/csv");
 VocabApp.use("features/decks");
 VocabApp.use("features/flashcards");
 VocabApp.use("features/home");

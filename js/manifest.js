@@ -9,5 +9,6 @@ VocabApp.use("features/decks");
 VocabApp.use("features/flashcards");
 VocabApp.use("features/home");
 VocabApp.use("features/quiz");
+VocabApp.use("features/sound");
 VocabApp.use("features/theme");
 VocabApp.use("features/streak");

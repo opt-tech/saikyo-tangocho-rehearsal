@@ -1,6 +1,6 @@
 # PR が来るたびに Claude がレビューして、コメントを書く。
 # 人は全部のコードを読まない。その代わり、何を見てほしいかをここに書いておく。
-# 使うには、リポジトリの Settings → Secrets に ANTHROPIC_API_KEY を入れておく。
+# 使うには、リポジトリの Settings → Secrets に CLAUDE_CODE_OAUTH_TOKEN を入れておく（手元で `claude setup-token` を実行して作る）。
 name: Claude レビュー
 
 on:
@@ -20,7 +20,7 @@ jobs:
           fetch-depth: 1
       - uses: anthropics/claude-code-action@v1
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           prompt: |
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}

@@ -15,17 +15,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # 最初の版ができる前（index.html がまだない）は、確かめるものがないので飛ばす
+      - id: app
+        run: test -f index.html && echo exists=true >> "$GITHUB_OUTPUT" || echo 'アプリ本体がまだないので飛ばします'
       - uses: actions/setup-node@v7
+        if: steps.app.outputs.exists == 'true'
         with:
           node-version: 24
       - name: JavaScript の文法を確かめる
+        if: steps.app.outputs.exists == 'true'
         run: for f in js/core/*.js js/manifest.js js/features/*.js js/data/*.js; do node --check "$f"; done
       - uses: actions/setup-python@v7
+        if: steps.app.outputs.exists == 'true'
         with:
           python-version: "3.12"
       - name: ブラウザを用意する
+        if: steps.app.outputs.exists == 'true'
         run: pip install playwright && python -m playwright install --with-deps chromium
       - name: スマホ幅とPC幅で触ってみる
+        if: steps.app.outputs.exists == 'true'
         run: python tests/smoke.py
       # 失敗したときだけ、どの画面で止まったかの写真を残す
       - if: failure()

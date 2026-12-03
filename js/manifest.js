@@ -11,5 +11,5 @@ VocabApp.use("features/flashcards");
 VocabApp.use("features/home");
 VocabApp.use("features/modern-style");
 VocabApp.use("features/quiz");
-VocabApp.use("features/streak");
 VocabApp.use("features/theme");
+VocabApp.use("features/streak");

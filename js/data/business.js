@@ -1,0 +1,37 @@
+// 就活・ビジネスの英単語（30語）
+VocabApp.registerDeck({
+  id: "business",
+  title: "就活・ビジネスの英単語",
+  words: [
+    { id: "biz-01", term: "deadline", meaning: "締め切り", example: "The deadline is next Friday.", exampleJa: "締め切りは来週の金曜日です。" },
+    { id: "biz-02", term: "internship", meaning: "インターンシップ", example: "I did an internship last summer.", exampleJa: "去年の夏にインターンシップをしました。" },
+    { id: "biz-03", term: "apply", meaning: "応募する", example: "I applied for the position online.", exampleJa: "その職種にオンラインで応募しました。" },
+    { id: "biz-04", term: "interview", meaning: "面接", example: "I have a job interview tomorrow.", exampleJa: "明日、就職の面接があります。" },
+    { id: "biz-05", term: "strength", meaning: "強み", example: "What is your greatest strength?", exampleJa: "あなたの一番の強みは何ですか。" },
+    { id: "biz-06", term: "weakness", meaning: "弱み", example: "I am working on my weakness.", exampleJa: "自分の弱みを克服しようとしています。" },
+    { id: "biz-07", term: "colleague", meaning: "同僚", example: "My colleagues are very friendly.", exampleJa: "同僚はとても親切です。" },
+    { id: "biz-08", term: "client", meaning: "顧客・取引先", example: "We met the client this morning.", exampleJa: "今朝、取引先と会いました。" },
+    { id: "biz-09", term: "proposal", meaning: "提案・提案書", example: "She wrote a proposal for the project.", exampleJa: "彼女はそのプロジェクトの提案書を書きました。" },
+    { id: "biz-10", term: "budget", meaning: "予算", example: "We have a small budget this year.", exampleJa: "今年は予算が少ないです。" },
+    { id: "biz-11", term: "schedule", meaning: "予定・日程", example: "Let me check my schedule.", exampleJa: "予定を確認させてください。" },
+    { id: "biz-12", term: "agenda", meaning: "議題", example: "What is on the agenda today?", exampleJa: "今日の議題は何ですか。" },
+    { id: "biz-13", term: "feedback", meaning: "意見・感想", example: "Thank you for your feedback.", exampleJa: "ご意見ありがとうございます。" },
+    { id: "biz-14", term: "negotiate", meaning: "交渉する", example: "We negotiated the price.", exampleJa: "私たちは価格を交渉しました。" },
+    { id: "biz-15", term: "contract", meaning: "契約", example: "Please sign the contract.", exampleJa: "契約書に署名してください。" },
+    { id: "biz-16", term: "revenue", meaning: "売上", example: "Revenue grew by ten percent.", exampleJa: "売上は10％伸びました。" },
+    { id: "biz-17", term: "profit", meaning: "利益", example: "The company made a profit.", exampleJa: "その会社は利益を出しました。" },
+    { id: "biz-18", term: "invoice", meaning: "請求書", example: "I sent the invoice by email.", exampleJa: "請求書をメールで送りました。" },
+    { id: "biz-19", term: "priority", meaning: "優先事項", example: "Safety is our top priority.", exampleJa: "安全が私たちの最優先事項です。" },
+    { id: "biz-20", term: "responsible", meaning: "責任がある", example: "I am responsible for sales.", exampleJa: "私は営業を担当しています。" },
+    { id: "biz-21", term: "achieve", meaning: "達成する", example: "We achieved our goal.", exampleJa: "私たちは目標を達成しました。" },
+    { id: "biz-22", term: "improve", meaning: "改善する", example: "We need to improve our service.", exampleJa: "サービスを改善する必要があります。" },
+    { id: "biz-23", term: "confirm", meaning: "確認する", example: "Could you confirm the date?", exampleJa: "日付を確認していただけますか。" },
+    { id: "biz-24", term: "postpone", meaning: "延期する", example: "The meeting was postponed.", exampleJa: "会議は延期されました。" },
+    { id: "biz-25", term: "attend", meaning: "出席する", example: "I will attend the seminar.", exampleJa: "そのセミナーに出席します。" },
+    { id: "biz-26", term: "submit", meaning: "提出する", example: "Please submit the report by Monday.", exampleJa: "月曜日までに報告書を提出してください。" },
+    { id: "biz-27", term: "résumé", meaning: "履歴書", example: "I updated my résumé.", exampleJa: "履歴書を更新しました。" },
+    { id: "biz-28", term: "salary", meaning: "給料", example: "The starting salary is good.", exampleJa: "初任給は良いです。" },
+    { id: "biz-29", term: "promotion", meaning: "昇進", example: "She got a promotion last month.", exampleJa: "彼女は先月昇進しました。" },
+    { id: "biz-30", term: "department", meaning: "部署", example: "Which department do you work in?", exampleJa: "どの部署で働いていますか。" }
+  ]
+});

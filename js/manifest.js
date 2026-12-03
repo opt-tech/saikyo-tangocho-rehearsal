@@ -1,0 +1,10 @@
+// 読み込むファイルの一覧。1行1ファイル、アルファベット順。
+// 機能や単語帳を足したら、ここに1行足す。ほかの行は並べ替えない。
+VocabApp.use("data/business");
+VocabApp.use("data/it-engineer");
+VocabApp.use("data/my");
+VocabApp.use("features/add-word");
+VocabApp.use("features/decks");
+VocabApp.use("features/flashcards");
+VocabApp.use("features/home");
+VocabApp.use("features/quiz");

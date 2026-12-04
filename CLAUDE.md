@@ -37,18 +37,20 @@
 | `VocabApp.registerFeature({ id, title, icon, order, css, render(container, params) })` | 画面を1つ足す。下のナビに `order` 順で自動的に並ぶ（`nav: false` なら並べない） |
 | `VocabApp.registerHomeCard({ id, order, render(container) })` | ホーム画面にカードを1枚足す |
 | `VocabApp.renderHomeCards(container)` | ホーム画面が呼ぶ。登録されたカードを `order` 順に並べる |
-| `VocabApp.registerDeck({ id, title, words })` | 最初から入っている単語帳を足す |
-| `VocabApp.decks` | 単語帳の読み書き。`list()` `get(deckId)` `addWord(deckId, word)` `updateWord(deckId, word)` `removeWord(deckId, wordId)` |
+| `VocabApp.registerDeck({ id, title, order, words })` | 最初から入っている単語帳を足す。一覧に `order` 順で並ぶ（省略すると 100） |
+| `VocabApp.decks` | 単語帳の読み書き。`list()` `get(deckId)` `addWord(deckId, word)` `updateWord(deckId, word)` `removeWord(deckId, wordId)`。書き込みは保存できたら単語（`removeWord` は `true`）、できなければ `null`（`false`）を返す |
 | `VocabApp.records` | 学習記録。`add({ wordId, deckId, correct })` `all()` |
-| `VocabApp.storage` | その機能だけの保存場所。`get(key, fallback)` `set(key, value)`。キーは自分の機能 id で始める |
+| `VocabApp.storage` | その機能だけの保存場所。`get(key, fallback)` `set(key, value)`。キーは自分の機能 id で始める（例: `quiz:best`）。`records` と `decks` は土台が使う |
 | `VocabApp.navigate(featureId, params)` | 画面を移動する |
 | `VocabApp.el(tag, attrs, children)` | 画面の部品を作る。`text` は `textContent` に入る。`onclick` などはイベントになる |
-| `VocabApp.deckPicker(container, featureId)` | 「どの単語帳で始める？」の一覧を出す。選ぶと `featureId` の画面に `deck` 付きで移動する |
+| `VocabApp.deckPicker(container, featureId, { title })` | 「どの単語帳で始める？」の一覧を出す。選ぶと `featureId` の画面に `{ deck: 単語帳id }` 付きで移動する。`title` で見出しを変えられる（省略可） |
 
 データの形:
 
 - 単語: `{ id, term, meaning, example, exampleJa }`
-- 学習記録: `{ wordId, deckId, correct, at }`
+- 学習記録: `{ wordId, deckId, correct, at }`。`at` は記録した時刻（ミリ秒）。`localStorage` の `vocab:records` に配列で入る
+- 利用者が足した・直した・消した単語: `vocab:decks` に `{ 単語帳id: { added: [単語], changed: { 単語id: 単語 }, removed: [単語id] } }` の形で、`js/data/` の単語帳とは分けて入る。`VocabApp.decks` を通して読み書きし、直接は触らない
+- 最初からある機能の id: `home` `decks` `flashcards` `quiz` `add-word`。最初からある単語帳の id: `business` `it` `mine`（じぶんの単語帳）
 
 土台が守ること:
 
@@ -102,13 +104,15 @@
 ## 確認してから出す
 
 - 変更した JS はすべて `node --check <ファイル>` で文法を確かめる。
-- 動かせる環境なら `python tests/smoke.py` を実行する。プルリクエストでも同じものが自動で動く。
+- `python3 -c "import playwright"` が通る環境なら `python3 tests/smoke.py` を実行する。通らない環境では入れようとせずに飛ばし、報告にそう書く。プルリクエストでは同じものが「動作チェック」として必ず動く。
 - ブラウザを動かせる環境なら、`index.html` を `file://` で開き、コンソールにエラーがないこと、足した機能が最後まで操作できること、ホーム・カード・クイズが今までどおり開くことを確かめる。
 - 確かめられなかったことは、隠さず報告に書く。
 
 ## ブランチとプルリクエスト
 
 - 1つの要望 = 1つのブランチ = 1つのプルリクエスト。main には直接 push しない。
+- プルリクエストは下書き（draft）にしない。作り終えて自分で確かめたら、ready for review の状態で出す。下書きで出してしまったら、確かめ終えた時点で ready for review に切り替える。
+- 手元のセッションでは、前のプルリクエストがマージされてから次の要望に取りかかる。始める前に main を最新にする。
 - プルリクエストを出す前に main を取り込む。`js/manifest.js` がぶつかったら、両方の行を残してアルファベット順に並べる。
 - ほかのファイルがぶつかったら、両方の要望が生きるように直す。ほかの人の変更を消さない。
 - プルリクエストには「動作チェック」と「Claude レビュー」が自動で付く。

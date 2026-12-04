@@ -1,17 +1,10 @@
 // 読み込むファイルの一覧。1行1ファイル、アルファベット順。
-// 機能や単語帳を足したら、ここに1行足す。ほかの行は並べ替えない。
+// 機能や単語帳を足すときは、ここに自分の1行を足すだけにする（ほかの行は並べ替えない）。
 VocabApp.use("data/business");
-VocabApp.use("data/it-engineer");
-VocabApp.use("data/my");
-VocabApp.use("data/toeic");
+VocabApp.use("data/it");
+VocabApp.use("data/mine");
 VocabApp.use("features/add-word");
-VocabApp.use("features/csv");
 VocabApp.use("features/decks");
 VocabApp.use("features/flashcards");
 VocabApp.use("features/home");
-VocabApp.use("features/modern-style");
-VocabApp.use("features/nav-icons");
 VocabApp.use("features/quiz");
-VocabApp.use("features/sound");
-VocabApp.use("features/theme");
-VocabApp.use("features/streak");

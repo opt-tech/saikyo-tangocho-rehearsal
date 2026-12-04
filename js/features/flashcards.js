@@ -1,105 +1,151 @@
-// カード：タップでめくって、「覚えた／まだ」を記録する。
-VocabApp.registerFeature({
-  id: "flashcards",
-  title: "カード",
-  icon: "🃏",
-  order: 30,
-  css: [
-    ".flash-card { min-height: 240px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; cursor: pointer; user-select: none; }",
-    ".flash-term { font-size: 34px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }",
-    ".flash-meaning { font-size: 24px; font-weight: 700; color: var(--color-primary); margin-top: 12px; }",
-    ".flash-example { margin-top: 12px; }",
-    ".flash-count { text-align: right; }"
-  ].join("\n"),
-  render: function (container, params) {
-    var el = VocabApp.el;
-    var deck = params.deck ? VocabApp.decks.get(params.deck) : null;
+// カード。表に英単語、タップでめくると意味と例文が出る。
+// めくったあとに「覚えた／まだ」を押すと学習記録に残し、次のカードへ進む。
+(function () {
+  var el = VocabApp.el;
 
-    if (!deck || deck.words.length === 0) {
-      VocabApp.deckPicker(container, "flashcards");
-      return;
+  // 毎回同じ順番だと順番で覚えてしまうので、カードを混ぜる（フィッシャー–イェーツのシャッフル）
+  function shuffle(list) {
+    var a = list.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i];
+      a[i] = a[j];
+      a[j] = t;
     }
+    return a;
+  }
 
-    var cards = deck.words.slice();
-    var position = 0;
-    var remembered = 0;
-    var flipped = false;
-
-    function show() {
-      container.textContent = "";
-
-      if (position >= cards.length) {
-        showResult();
+  VocabApp.registerFeature({
+    id: "flashcards",
+    title: "カード",
+    icon: "🃏",
+    order: 20,
+    css: `
+      .flash-progress {
+        color: var(--color-muted);
+        margin: 0 0 8px;
+      }
+      .flash-card {
+        width: 100%;
+        min-height: 260px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 24px var(--space);
+        margin-bottom: var(--space);
+        border: 2px solid var(--color-border);
+        border-radius: var(--radius);
+        background: var(--color-surface);
+        cursor: pointer;
+        text-align: center;
+      }
+      .flash-card.is-flipped {
+        border-color: var(--color-primary);
+      }
+      .flash-term {
+        display: block;
+        font-size: var(--font-size-huge);
+        font-weight: bold;
+      }
+      .flash-hint {
+        display: block;
+        color: var(--color-muted);
+      }
+      .flash-back {
+        display: block;
+      }
+      .flash-meaning {
+        display: block;
+        font-size: var(--font-size-large);
+        font-weight: bold;
+        color: var(--color-primary);
+      }
+      .flash-example {
+        display: block;
+        margin-top: 8px;
+      }
+      .flash-example-ja {
+        display: block;
+        color: var(--color-muted);
+      }
+      .flash-result {
+        font-size: var(--font-size-large);
+        margin: 0 0 var(--space);
+      }
+    `,
+    render: function (container, params) {
+      var deck = params.deck ? VocabApp.decks.get(params.deck) : null;
+      if (!deck) {
+        VocabApp.deckPicker(container, "flashcards");
+        return;
+      }
+      if (!deck.words.length) {
+        container.appendChild(el("p", { class: "notice", text: "この単語帳にはまだ単語がありません。" }));
+        container.appendChild(el("button", { type: "button", class: "btn", text: "単語帳を選び直す", onclick: function () { VocabApp.navigate("flashcards"); } }));
         return;
       }
 
-      var word = cards[position];
-      container.appendChild(el("p", { class: "muted flash-count", text: (position + 1) + " / " + cards.length }));
-      container.appendChild(el("div", { class: "progress" }, [
-        el("div", { style: "width:" + Math.round((position / cards.length) * 100) + "%" })
-      ]));
+      var cards = shuffle(deck.words);
+      var index = 0;
+      var known = 0;
+      var unknown = 0;
+      var view = el("div");
+      container.appendChild(el("h2", { class: "page-title", text: deck.title }));
+      container.appendChild(view);
 
-      var face = [el("div", { class: "flash-term", text: word.term })];
-      if (flipped) {
-        face.push(el("div", { class: "flash-meaning", text: word.meaning }));
-        if (word.example) face.push(el("div", { class: "flash-example", text: word.example }));
-        if (word.exampleJa) face.push(el("div", { class: "muted", text: word.exampleJa }));
-      } else {
-        face.push(el("div", { class: "muted", text: "タップして答えを見る" }));
+      function showCard() {
+        view.textContent = "";
+        if (index >= cards.length) {
+          showResult();
+          return;
+        }
+        var word = cards[index];
+        var hint = el("span", { class: "flash-hint", text: "タップで意味を見る" });
+        var back = el("span", { class: "flash-back", hidden: true }, [
+          el("span", { class: "flash-meaning", text: word.meaning }),
+          word.example ? el("span", { class: "flash-example", lang: "en", text: word.example }) : null,
+          word.exampleJa ? el("span", { class: "flash-example-ja", text: word.exampleJa }) : null
+        ]);
+        // 意味を見る前に「覚えた」を押せないよう、ボタンはめくってから出す
+        var actions = el("div", { class: "btn-row", hidden: true }, [
+          el("button", { type: "button", class: "btn btn-bad", text: "まだ", onclick: function () { answer(word, false); } }),
+          el("button", { type: "button", class: "btn btn-good", text: "覚えた", onclick: function () { answer(word, true); } })
+        ]);
+        var card = el("button", {
+          type: "button",
+          class: "flash-card",
+          onclick: function () {
+            var flipped = card.classList.toggle("is-flipped");
+            back.hidden = !flipped;
+            hint.hidden = flipped;
+            actions.hidden = false;
+          }
+        }, [el("span", { class: "flash-term", lang: "en", text: word.term }), hint, back]);
+
+        view.appendChild(el("p", { class: "flash-progress", text: (index + 1) + " / " + cards.length + " 枚目" }));
+        view.appendChild(card);
+        view.appendChild(actions);
       }
 
-      container.appendChild(el("div", {
-        class: "card flash-card",
-        role: "button",
-        tabindex: "0",
-        onclick: flip,
-        onkeydown: function (event) {
-          if (event.key === "Enter" || event.key === " ") { event.preventDefault(); flip(); }
-        }
-      }, face));
+      function answer(word, remembered) {
+        VocabApp.records.add({ wordId: word.id, deckId: deck.id, correct: remembered });
+        if (remembered) known++;
+        else unknown++;
+        index++;
+        showCard();
+      }
 
-      // 答えを見る前に「覚えた」を押せると記録の意味がなくなるので、めくってからボタンを出す。
-      if (flipped) {
-        container.appendChild(el("div", { class: "btn-row" }, [
-          el("button", { type: "button", class: "btn btn-bad", text: "まだ", onclick: function () { answer(false); } }),
-          el("button", { type: "button", class: "btn btn-good", text: "覚えた", onclick: function () { answer(true); } })
+      function showResult() {
+        view.appendChild(el("p", { class: "flash-result", text: "おつかれさま！ 覚えた " + known + " 語・まだ " + unknown + " 語" }));
+        view.appendChild(el("div", { class: "btn-row" }, [
+          el("button", { type: "button", class: "btn btn-primary", text: "もう一度", onclick: function () { VocabApp.navigate("flashcards", { deck: deck.id }); } }),
+          el("button", { type: "button", class: "btn", text: "単語帳を選び直す", onclick: function () { VocabApp.navigate("flashcards"); } })
         ]));
       }
-    }
 
-    function flip() {
-      flipped = !flipped;
-      show();
+      showCard();
     }
-
-    function answer(correct) {
-      var word = cards[position];
-      VocabApp.records.add({ wordId: word.id, deckId: deck.id, correct: correct });
-      if (correct) remembered += 1;
-      position += 1;
-      flipped = false;
-      show();
-    }
-
-    function showResult() {
-      container.appendChild(el("section", { class: "card" }, [
-        el("h2", { text: "おつかれさまでした" }),
-        el("p", { text: cards.length + " 枚のうち " + remembered + " 枚を覚えました。" })
-      ]));
-      container.appendChild(el("button", {
-        type: "button",
-        class: "btn btn-primary btn-block",
-        text: "もう一度",
-        onclick: function () { position = 0; remembered = 0; flipped = false; show(); }
-      }));
-      container.appendChild(el("button", {
-        type: "button",
-        class: "btn btn-block",
-        text: "ホームに戻る",
-        onclick: function () { VocabApp.navigate("home"); }
-      }));
-    }
-
-    show();
-  }
-});
+  });
+})();

@@ -1,164 +1,280 @@
-/* 共通の見た目。色や大きさはここの変数で決める。
-   機能ごとの見た目は、それぞれの js/features/<id>.js の css に書く。 */
+/*
+  共通の見た目。色や大きさはここの CSS 変数にまとめてある。
+  全体の色を変えたい機能は、このファイルを書き換えずに
+  document.documentElement.style.setProperty("--color-primary", "#e91e63") のように上書きする。
+  （このファイルを何人もが直すと、変更どうしがぶつかるため）
+*/
 :root {
-  --color-primary: #3554d1;
+  --color-primary: #2f6fed;
   --color-primary-text: #ffffff;
-  --color-bg: #f4f5f9;
+  --color-bg: #f4f6fb;
   --color-surface: #ffffff;
-  --color-text: #1c2030;
-  --color-muted: #666c80;
-  --color-line: #dfe2ec;
-  --color-good: #17794a;
-  --color-good-bg: #e3f5ec;
-  --color-bad: #b3372c;
-  --color-bad-bg: #fbe9e7;
-  --radius: 14px;
+  --color-text: #1f2430;
+  --color-muted: #5c6475;
+  --color-border: #d9deea;
+  --color-good: #1d8a4b;
+  --color-good-bg: #e5f5eb;
+  --color-bad: #c93c3c;
+  --color-bad-bg: #fcebeb;
+
+  --font-family: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", sans-serif;
+  --font-size-base: 16px;
+  --font-size-large: 20px;
+  --font-size-huge: 32px;
+  --font-size-nav: 12px;
+
+  --space: 16px;
+  --radius: 12px;
+  /* 指で押しやすい最小の高さ */
+  --tap-size: 44px;
+  --content-width: 640px;
   --nav-height: 64px;
-  --font-base: 16px;
 }
 
-* { box-sizing: border-box; }
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
 
-html { -webkit-text-size-adjust: 100%; }
+/* hidden 属性を付けた要素は、display を指定したクラスが付いていても必ず隠す */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 
 body {
   margin: 0;
   background: var(--color-bg);
   color: var(--color-text);
-  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", Meiryo, sans-serif;
-  font-size: var(--font-base);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
   line-height: 1.6;
+  /* 長い英単語や URL で画面が横にはみ出さないよう、必要なら途中で折り返す */
+  overflow-wrap: anywhere;
 }
+
+h1, h2, h3 {
+  line-height: 1.3;
+}
+
+/* ---- 画面の枠 ---- */
 
 .app-header {
-  position: sticky;
-  top: 0;
-  z-index: 5;
   background: var(--color-primary);
   color: var(--color-primary-text);
-  padding: 12px 16px;
-  padding-top: calc(12px + env(safe-area-inset-top));
+  padding: 10px var(--space);
+  padding-top: calc(10px + env(safe-area-inset-top));
 }
 
-.app-header h1 { margin: 0 auto; max-width: 560px; font-size: 18px; }
-
-/* PC でも読みやすいように、中身は中央に細く置く。 */
-.app-main {
-  max-width: 560px;
+.app-title {
   margin: 0 auto;
-  padding: 16px 16px calc(var(--nav-height) + 32px + env(safe-area-inset-bottom));
+  max-width: var(--content-width);
+  font-size: var(--font-size-large);
 }
 
-.app-nav {
+#app-main {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space);
+  /* 下に固定したナビに、最後の行が隠れないようにする */
+  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + var(--space) * 2);
+}
+
+#app-nav {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 5;
   display: flex;
-  /* 機能が増えて並びきらなくなったら、横にスクロールできるようにしておく。 */
-  overflow-x: auto;
+  justify-content: center;
   background: var(--color-surface);
-  border-top: 1px solid var(--color-line);
+  border-top: 1px solid var(--color-border);
   padding-bottom: env(safe-area-inset-bottom);
+  /* 機能が増えてボタンが入りきらないときは、ナビの中だけ横にスクロールする */
+  overflow-x: auto;
+  z-index: 10;
 }
 
-.app-nav button {
-  /* 幅375pxのスマホで7個まで並ぶ大きさ。 */
-  flex: 1 0 52px;
+.nav-button {
+  flex: 1 0 64px;
   max-width: 120px;
   min-height: var(--nav-height);
-  border: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: none;
   background: none;
   color: var(--color-muted);
-  font: inherit;
-  font-size: 12px;
+  font-size: var(--font-size-nav);
   cursor: pointer;
 }
 
-/* 余白があるときは中央に寄せる。justify-content: center だと、はみ出したときに左端のボタンへ戻れなくなる。 */
-.app-nav button:first-child { margin-left: auto; }
-.app-nav button:last-child { margin-right: auto; }
+.nav-button .nav-icon {
+  font-size: 22px;
+  line-height: 1;
+}
 
-.app-nav button .nav-icon { display: block; font-size: 22px; line-height: 1.2; }
-.app-nav button[aria-current="page"] { color: var(--color-primary); font-weight: 700; }
+.nav-button.is-active {
+  color: var(--color-primary);
+  font-weight: bold;
+}
 
-h2 { font-size: 18px; margin: 20px 0 8px; }
-p { margin: 8px 0; }
+/* ---- 共通の部品 ---- */
 
-.card {
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button,
+input,
+select {
+  min-height: var(--tap-size);
+}
+
+.page-title {
+  font-size: var(--font-size-large);
+  margin: 0 0 var(--space);
+}
+
+.notice {
   background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius);
-  padding: 16px;
-  margin: 12px 0;
+  padding: var(--space);
+  margin: 0 0 var(--space);
+  color: var(--color-muted);
+}
+
+.notice-error {
+  border-color: var(--color-bad);
+  color: var(--color-bad);
 }
 
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 48px;
   padding: 10px 18px;
-  border: 1px solid var(--color-line);
-  border-radius: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
   background: var(--color-surface);
-  color: var(--color-text);
-  font: inherit;
-  font-weight: 600;
+  font-weight: bold;
   cursor: pointer;
 }
 
-.btn:active { transform: translateY(1px); }
-.btn-primary { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-text); }
-.btn-good { background: var(--color-good-bg); border-color: var(--color-good); color: var(--color-good); }
-.btn-bad { background: var(--color-bad-bg); border-color: var(--color-bad); color: var(--color-bad); }
-.btn-block { display: flex; width: 100%; margin: 10px 0; }
-.btn-row { display: flex; gap: 10px; margin: 12px 0; }
-.btn-row .btn { flex: 1; }
+.btn-primary {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-primary-text);
+}
 
-.list { list-style: none; margin: 12px 0; padding: 0; }
-.list > li {
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius);
-  margin: 8px 0;
+.btn-good {
+  background: var(--color-good);
+  border-color: var(--color-good);
+  color: #ffffff;
+}
+
+.btn-bad {
+  background: var(--color-bad);
+  border-color: var(--color-bad);
+  color: #ffffff;
+}
+
+/* 文字だけの控えめなボタン（「戻る」など） */
+.btn-plain {
+  border-color: transparent;
+  background: none;
+  color: var(--color-primary);
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.btn-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-row > .btn {
+  flex: 1 1 0;
+}
+
+/* 単語帳などを選ぶ一覧の1行 */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .list-button {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
   width: 100%;
-  min-height: 56px;
-  padding: 12px 16px;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px var(--space);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
   text-align: left;
   cursor: pointer;
 }
 
-.muted { color: var(--color-muted); font-size: 14px; }
-.notice { color: var(--color-muted); text-align: center; padding: 24px 8px; }
-
-.field { display: block; margin: 14px 0; }
-.field span { display: block; font-weight: 600; margin-bottom: 4px; }
-.field input, .field select, .field textarea {
-  width: 100%;
-  min-height: 48px;
-  padding: 10px 12px;
-  border: 1px solid var(--color-line);
-  border-radius: 10px;
-  background: var(--color-surface);
-  color: var(--color-text);
-  /* 16px 未満だと iPhone が入力時に勝手に拡大するので、必ず 16px 以上にする。 */
-  font: inherit;
-  font-size: 16px;
+.list-button-title {
+  font-weight: bold;
 }
 
-.progress { height: 8px; border-radius: 4px; background: var(--color-line); overflow: hidden; margin: 8px 0 16px; }
-.progress > div { height: 100%; background: var(--color-primary); transition: width 0.2s; }
+.list-button-sub {
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+/* 入力欄 */
+.field {
+  display: block;
+  margin-bottom: var(--space);
+}
+
+.field-label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+input[type="text"],
+select,
+textarea {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  /* 16px 未満だと iPhone が入力時に勝手に拡大するので、必ず 16px 以上にする */
+  font-size: max(16px, var(--font-size-base));
+}
+
+/* 保存に失敗したときなどに、画面の下に少しだけ出すお知らせ */
+.app-toast {
+  position: fixed;
+  left: var(--space);
+  right: var(--space);
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom) + 8px);
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 12px var(--space);
+  border-radius: var(--radius);
+  background: var(--color-text);
+  color: #ffffff;
+  z-index: 20;
+}
